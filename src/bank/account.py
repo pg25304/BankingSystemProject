@@ -1,5 +1,4 @@
-#src/bank/account.py - pg25304 - education purpose
-
+#src/bank/account.py - pg25304
 #import custom exceptions for error handling
 from bank.exceptions import InvalidAmountError, InsufficientFundsError
 #for thread-safe operations(locks)
