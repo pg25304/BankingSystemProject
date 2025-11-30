@@ -24,19 +24,18 @@ class TransactionSimulator:
             #wait for all threads to complete
             t.join()
 
+    # half threads deposit, half withdraw concurrently
     def run_mixed_operations(self, deposit_amount: float, withdraw_amount: float, num_pairs: int) -> None:
-        #half threads deposit, half withdraw concurrently
         threads: List[threading.Thread] = []
         for _ in range(num_pairs):
             threads.append(threading.Thread(target=self.account.deposit, args=(deposit_amount,)))
-            threads.append(threading.Thread(target=self.account.withdrew, args=(withdraw_amount,)))
+            threads.append(threading.Thread(target=self.account.withdraw, args=(withdraw_amount,)))
         for t in threads:
             t.start()
         for t in threads:
             t.join()
     # static method to run bidirectional transfers,independent of self
     @staticmethod
-    # Run bidirectional transfers between two accounts concurrently.
     def run_bidirectional_transfers(a: BankAccount, b: BankAccount, amount: float, num_each_direction: int) -> None:
         threads: List[threading.Thread] = []
         for _ in range(num_each_direction):

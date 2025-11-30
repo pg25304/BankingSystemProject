@@ -19,7 +19,7 @@ def main():
     #Test Withdrawal Functionality
     try:
         print(f"Withdrawing $50.00")
-        account.withdrew(50.00)
+        account.withdraw(50.00)
         print(f"New Balance: ${account.get_balance():.2f}")
     except (InvalidAmountError, InsufficientFundsError) as exception:
         print(f"Withdrawal is failed: {exception}")
@@ -27,33 +27,33 @@ def main():
     #Test Insufficient withdrawal
     try:
         print("trying withdrawing $1000.00")
-        account.withdrew(1000.00)
+        account.withdraw(1000.00)
     except (InvalidAmountError, InsufficientFundsError) as exception:
         print(f"Withdrawal failed: {exception}")
 
     #Test Invalid withdrawal
     try:
         print("trying withdrawing $-20.00")
-        account.withdrew(-20.00)
+        account.withdraw(-20.00)
     except (InvalidAmountError, InsufficientFundsError) as exception:
         print(f"Withdrawal failed: {exception}")
     return account
 
-# Create a simulator bound to the given account
+# Concurrency test: multiple users deposit concurrently
 def concurrency_test(account):
     sim = TransactionSimulator(account)
     sim.run_concurrent_deposits(deposit_amount=10, num_users=10)
     print(f"\n---Concurrency Test Completed---")
     print(f"Expected balance: $150.00")
     print(f"Final Balance after concurrent deposits: ${account.get_balance():.2f}")
-
+# Mixed concurrency test: simultaneous deposits and withdrawals
 def mixed_concurrency_test(account):
     sim = TransactionSimulator(account)
     sim.run_mixed_operations(deposit_amount=10, withdraw_amount=10, num_pairs=5)
     print(f"\n---Mixed Concurrency Test Completed---")
     print(f"Expected balance: $150.00")
     print(f"Final Balance after mixed operations: ${account.get_balance():.2f}")
-
+# Transfer test: bidirectional transfer between two accounts to validate deadlock prevention
 def transfer_test():
     account_a = BankAccount("111111111"); account_b = BankAccount("222222222")
     account_a.deposit(100); account_b.deposit(100)
@@ -72,7 +72,7 @@ def extreme_transfer_test():
     print(f"Account 2 Balance: ${acc2.get_balance():.2f}")
     print("Expected balance for both accounts: $200.00, no deadlock occurred")
 
-#Transfer insufficient funds test
+# Transfer insufficient funds test: simulate failed transfers due to invalid amounts or insufficient balance
 def transfer_insufficient_funds_test():
     acc1 = BankAccount("555555555")
     acc2 = BankAccount("666666666")
@@ -90,7 +90,7 @@ def transfer_insufficient_funds_test():
         except InvalidAmountError as exception:
             print(f"Transfer failed in thread: {exception}")
 
-    #run in thread to simulate concurrency
+    # Run transfer attempts inside a thread to simulate concurrency
     t = threading.Thread(target= try_large_transfer)
     t.start()
     t.join()
@@ -101,7 +101,8 @@ def transfer_insufficient_funds_test():
     print("Expected balance for both accounts: $50.00 each, transfer should fail due to insufficient funds")
 
 
-#Only run main() if this file is being executed directly, not when it’s imported elsewhere.”
+
+# Only run main() if this file is executed directly, not when imported as a module
 if __name__ == "__main__":
     acc = main()                       #main() creates account and return it
     concurrency_test(acc)              #reusing the same account
